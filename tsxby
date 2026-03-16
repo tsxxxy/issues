@@ -1,0 +1,322 @@
+local CoreGui = game:GetService("CoreGui")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TweenService = game:GetService("TweenService")
+local UIS = game:GetService("UserInputService")
+
+local remote = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("Summoners"):WaitForChild("RemoteEvent")
+
+------------------------------------------------
+-- BANNERS
+------------------------------------------------
+
+local bannerList = {
+    "Reaper Society",
+    "Demon Forest",
+    "Colosseum Kingdom",
+    "Namex Planet",
+    "Jujutsu Highschool"
+}
+
+local selectedBanner = bannerList[1]
+getgenv().autoSummonBanner = false
+
+------------------------------------------------
+-- REEXECUTE
+------------------------------------------------
+
+if CoreGui:FindFirstChild("TSXHub") then
+    CoreGui.TSXHub:Destroy()
+end
+
+------------------------------------------------
+-- GUI
+------------------------------------------------
+
+local gui = Instance.new("ScreenGui")
+gui.Name = "TSXHub"
+gui.Parent = CoreGui
+
+------------------------------------------------
+-- MAIN FRAME
+------------------------------------------------
+
+local frame = Instance.new("Frame")
+frame.Size = UDim2.new(0,260,0,180)
+frame.Position = UDim2.new(0,80,0,220)
+frame.BackgroundColor3 = Color3.fromRGB(15,25,45)
+frame.BackgroundTransparency = 0.15
+frame.Active = true
+frame.Draggable = true
+frame.Parent = gui
+
+Instance.new("UICorner",frame).CornerRadius = UDim.new(0,10)
+
+local stroke = Instance.new("UIStroke")
+stroke.Color = Color3.fromRGB(70,140,255)
+stroke.Thickness = 1.5
+stroke.Parent = frame
+
+------------------------------------------------
+-- TITLE
+------------------------------------------------
+
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1,0,0,30)
+title.BackgroundTransparency = 1
+title.Text = "TSX Hub"
+title.Font = Enum.Font.GothamBold
+title.TextSize = 16
+title.TextColor3 = Color3.fromRGB(120,180,255)
+title.Parent = frame
+
+------------------------------------------------
+-- DROPDOWN
+------------------------------------------------
+
+local dropdown = Instance.new("TextButton")
+dropdown.Size = UDim2.new(1,-20,0,32)
+dropdown.Position = UDim2.new(0,10,0,40)
+dropdown.BackgroundColor3 = Color3.fromRGB(35,70,140)
+dropdown.Text = selectedBanner.." ▼"
+dropdown.TextColor3 = Color3.new(1,1,1)
+dropdown.Font = Enum.Font.GothamBold
+dropdown.TextSize = 13
+dropdown.Parent = frame
+Instance.new("UICorner",dropdown)
+
+------------------------------------------------
+-- LIST
+------------------------------------------------
+
+local list = Instance.new("ScrollingFrame")
+list.Size = UDim2.new(0,0,0,120)
+list.Position = UDim2.new(1,6,0,40)
+list.BackgroundColor3 = Color3.fromRGB(18,32,70)
+list.ScrollBarThickness = 3
+list.Visible = false
+list.Parent = frame
+Instance.new("UICorner",list)
+
+local layout = Instance.new("UIListLayout")
+layout.Padding = UDim.new(0,4)
+layout.Parent = list
+
+------------------------------------------------
+-- OPTIONS
+------------------------------------------------
+
+for i,banner in ipairs(bannerList) do
+
+    local option = Instance.new("TextButton")
+    option.Size = UDim2.new(1,-6,0,28)
+    option.BackgroundColor3 = Color3.fromRGB(40,80,160)
+    option.Text = banner
+    option.TextColor3 = Color3.new(1,1,1)
+    option.Font = Enum.Font.Gotham
+    option.TextSize = 13
+    option.Parent = list
+    option.BackgroundTransparency = 1
+
+    Instance.new("UICorner",option)
+
+    local scale = Instance.new("UIScale",option)
+
+    task.delay(i*0.03,function()
+
+        TweenService:Create(
+            option,
+            TweenInfo.new(0.25),
+            {BackgroundTransparency = 0}
+        ):Play()
+
+    end)
+
+    option.MouseEnter:Connect(function()
+
+        TweenService:Create(scale,TweenInfo.new(0.12),{Scale = 1.07}):Play()
+
+        TweenService:Create(option,TweenInfo.new(0.12),{
+            BackgroundColor3 = Color3.fromRGB(90,150,255)
+        }):Play()
+
+    end)
+
+    option.MouseLeave:Connect(function()
+
+        TweenService:Create(scale,TweenInfo.new(0.12),{Scale = 1}):Play()
+
+        TweenService:Create(option,TweenInfo.new(0.12),{
+            BackgroundColor3 = Color3.fromRGB(40,80,160)
+        }):Play()
+
+    end)
+
+    option.MouseButton1Click:Connect(function()
+
+        selectedBanner = banner
+        dropdown.Text = banner.." ▼"
+
+    end)
+
+end
+
+task.wait()
+
+list.CanvasSize = UDim2.new(0,0,0,layout.AbsoluteContentSize.Y)
+
+------------------------------------------------
+-- OPEN CLOSE
+------------------------------------------------
+
+local opened = false
+
+dropdown.MouseButton1Click:Connect(function()
+
+    opened = not opened
+
+    if opened then
+
+        list.Visible = true
+
+        TweenService:Create(
+            list,
+            TweenInfo.new(0.25,Enum.EasingStyle.Quad),
+            {Size = UDim2.new(0,170,0,120)}
+        ):Play()
+
+    else
+
+        TweenService:Create(
+            list,
+            TweenInfo.new(0.25),
+            {Size = UDim2.new(0,0,0,120)}
+        ):Play()
+
+        task.wait(0.25)
+
+        list.Visible = false
+
+    end
+
+end)
+
+------------------------------------------------
+-- AUTO BUTTON
+------------------------------------------------
+
+local toggleBtn = Instance.new("TextButton")
+toggleBtn.Size = UDim2.new(1,-20,0,36)
+toggleBtn.Position = UDim2.new(0,10,0,85)
+toggleBtn.BackgroundColor3 = Color3.fromRGB(200,70,70)
+toggleBtn.Text = "Auto Summon OFF"
+toggleBtn.TextColor3 = Color3.new(1,1,1)
+toggleBtn.Font = Enum.Font.GothamBold
+toggleBtn.TextSize = 14
+toggleBtn.Parent = frame
+Instance.new("UICorner",toggleBtn)
+
+toggleBtn.MouseButton1Click:Connect(function()
+
+    getgenv().autoSummonBanner = not getgenv().autoSummonBanner
+
+    if getgenv().autoSummonBanner then
+
+        toggleBtn.Text = "Summoning: "..selectedBanner
+        toggleBtn.BackgroundColor3 = Color3.fromRGB(60,200,120)
+
+    else
+
+        toggleBtn.Text = "Auto Summon OFF"
+        toggleBtn.BackgroundColor3 = Color3.fromRGB(200,70,70)
+
+    end
+
+end)
+
+------------------------------------------------
+-- UNLOAD
+------------------------------------------------
+
+local unload = Instance.new("TextButton")
+unload.Size = UDim2.new(1,-20,0,26)
+unload.Position = UDim2.new(0,10,0,130)
+unload.BackgroundColor3 = Color3.fromRGB(90,90,90)
+unload.Text = "Unload"
+unload.TextColor3 = Color3.new(1,1,1)
+unload.Font = Enum.Font.Gotham
+unload.TextSize = 12
+unload.Parent = frame
+Instance.new("UICorner",unload)
+
+unload.MouseButton1Click:Connect(function()
+
+    local confirm = Instance.new("TextButton")
+    confirm.Size = UDim2.new(0,200,0,80)
+    confirm.Position = UDim2.new(0.5,-100,0.5,-40)
+    confirm.BackgroundColor3 = Color3.fromRGB(20,30,60)
+    confirm.Text = "Confirm Unload?"
+    confirm.TextColor3 = Color3.new(1,1,1)
+    confirm.Font = Enum.Font.GothamBold
+    confirm.TextSize = 14
+    confirm.Parent = gui
+
+    Instance.new("UICorner",confirm)
+
+    confirm.MouseButton1Click:Connect(function()
+
+        TweenService:Create(
+            frame,
+            TweenInfo.new(0.25),
+            {
+                Size = UDim2.new(0,0,0,0),
+                Position = frame.Position + UDim2.new(0,130,0,90)
+            }
+        ):Play()
+
+        task.wait(0.25)
+
+        gui:Destroy()
+
+    end)
+
+end)
+
+------------------------------------------------
+-- DELETE TOGGLE
+------------------------------------------------
+
+local visible = true
+
+UIS.InputBegan:Connect(function(key)
+
+    if key.KeyCode == Enum.KeyCode.Delete then
+
+        visible = not visible
+        frame.Visible = visible
+
+    end
+
+end)
+
+------------------------------------------------
+-- LOOP
+------------------------------------------------
+
+task.spawn(function()
+
+    while task.wait(0.2) do
+
+        if getgenv().autoSummonBanner then
+
+            pcall(function()
+
+                remote:FireServer(selectedBanner,"Multi")
+
+            end)
+
+        end
+
+    end
+
+end)
